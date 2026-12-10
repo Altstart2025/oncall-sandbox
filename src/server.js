@@ -11,7 +11,7 @@ function json(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
-const server = createServer(async (req, res) => {
+export async function handler(req, res) {
   try {
     const path = new URL(req.url ?? "/", "http://localhost").pathname;
     if (path === "/tick") return json(res, 200, await pollFeed(FEED_URL));
@@ -32,6 +32,10 @@ const server = createServer(async (req, res) => {
     Sentry.captureException(err);
     return json(res, 500, { error: "internal error" });
   }
-});
+}
 
-server.listen(PORT, () => console.log(`advisory-watcher listening on ${PORT}`));
+const server = createServer(handler);
+
+const { fileURLToPath } = await import("node:url");
+const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
+if (isMain) server.listen(PORT, () => console.log(`advisory-watcher listening on ${PORT}`));
