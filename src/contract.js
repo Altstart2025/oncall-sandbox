@@ -16,3 +16,14 @@ export function validateAdvisory(advisory) {
   if (typeof advisory.alt_band !== "string") throw new ContractError(`alt_band missing on ${advisory.id}`);
   return advisory;
 }
+
+export function normalizeAdvisory(raw) {
+  const copy = { ...raw };
+  if (!copy.risk_level && copy.severity?.level) {
+    copy.risk_level = copy.severity.level;
+  }
+  if (!copy.alt_band && typeof copy.altitude === "string") {
+    copy.alt_band = copy.altitude;
+  }
+  return copy;
+}
