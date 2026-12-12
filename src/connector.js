@@ -1,7 +1,7 @@
 // Polls the upstream advisory feed. Valid records reach the map; invalid ones are
 // rejected, reported to Sentry and never shown (fail closed).
 import * as Sentry from "@sentry/node";
-import { ContractError, validateAdvisory } from "./contract.js";
+import { ContractError, validateAdvisory, normalizeAdvisory } from "./contract.js";
 
 const MAX_KEPT = 200;
 
@@ -16,7 +16,7 @@ export async function pollFeed(feedUrl) {
   for (const advisory of body.advisories ?? []) {
     if (state.seenIds.has(advisory?.id)) continue;
     try {
-      state.accepted.push(validateAdvisory(advisory));
+      state.accepted.push(validateAdvisory(normalizeAdvisory(advisory)));
       state.seenIds.add(advisory.id);
       state.lastGoodAt = new Date().toISOString();
     } catch (err) {
